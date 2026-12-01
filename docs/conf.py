@@ -65,6 +65,10 @@ templates_path = [
 
 smv_branch_whitelist = r'^main$|^v\d+\.\d+$'
 
+# Release tags are not built. The version menu lists only branches, so each tag's copy of the
+# docs would add to the published site without being reachable from it.
+smv_tag_whitelist = None
+
 smv_latest_version = 'main'
 
 # The suffix(es) of source filenames. You can specify multiple suffix as a list of string:

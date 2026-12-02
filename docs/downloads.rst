@@ -88,6 +88,13 @@ Homing Jigs
 CAD Drawings
 ============
 
+WidowX Arm CAD Drawings
+-----------------------
+
+-   :download:`WidowX Core, Pro, and Glide Base Plate Drawing</_downloads/Drawing WidowX Core Pro Glide Base Plate.pdf>`
+-   :download:`WidowX Heavy Base Plate Drawing</_downloads/Drawing WidowX Heavy Base Plate.pdf>`
+-   :download:`WidowX Gripper Finger Mounting Pattern Drawing</_downloads/Drawing WidowX Gripper Finger Mounting Pattern.pdf>`
+
 WidowX AI CAD Drawings
 ----------------------
 

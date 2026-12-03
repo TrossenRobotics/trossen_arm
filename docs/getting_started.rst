@@ -16,3 +16,6 @@ Let's get started with the :doc:`/getting_started/hardware_setup`.
     getting_started/firmware_upgrade.rst
     getting_started/configuration.rst
     getting_started/demo_scripts.rst
+
+    getting_started/rivet_hardware_setup.rst
+    getting_started/rivet_software_setup.rst

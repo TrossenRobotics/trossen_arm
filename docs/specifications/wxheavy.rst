@@ -37,7 +37,7 @@ See :doc:`arms` to compare the WidowX arms.
             +--------------------+-------------+
             | Nominal Voltage    | 24 V        |
             +--------------------+-------------+
-            | Peak Current       | TBD         |
+            | Peak Current       | 20 A        |
             +--------------------+-------------+
             | Communication      | Ethernet    |
             +--------------------+-------------+

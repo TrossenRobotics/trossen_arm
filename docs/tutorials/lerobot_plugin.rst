@@ -17,3 +17,4 @@ This page contains tutorials for using the Trossen AI Kits with the LeRobot "bri
     lerobot_plugin/replay.rst
     lerobot_plugin/train_and_evaluate.rst
     lerobot_plugin/async_inference.rst
+    lerobot_plugin/human_in_the_loop.rst

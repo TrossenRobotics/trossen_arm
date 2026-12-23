@@ -15,7 +15,7 @@ The server and client live in **upstream LeRobot**, and they need dependencies t
 - ``smolvla``: required for SmolVLA policies.
 
 Pick the policy extra that matches your policy family: ``pi`` for the π-family, ``smolvla`` for SmolVLA.
-If you cloned and synced ``lerobot_trossen``, layer these in at run time by prefixing the command with ``uv run --with "lerobot[async,pi]>=0.5.1"`` (swap ``pi`` for ``smolvla`` when serving SmolVLA; requires Python ≥ 3.12).
+If you cloned and synced ``lerobot_trossen``, layer these in at run time by prefixing the command with ``uv run --with "lerobot[async,pi]>=0.6.0"`` (swap ``pi`` for ``smolvla`` when serving SmolVLA; requires Python ≥ 3.12).
 If you consume the packages from :doc:`use_in_your_project` and declared the ``async`` / ``pi`` / ``smolvla`` extras there, omit the ``--with`` prefix and run the modules directly.
 
 Running the Policy Server and Robot Client
@@ -30,7 +30,7 @@ Start the policy server first, then the robot client.
 
     .. code-block:: bash
 
-        uv run --with "lerobot[async,pi]>=0.5.1" python -m lerobot.async_inference.policy_server \
+        uv run --with "lerobot[async,pi]>=0.6.0" python -m lerobot.async_inference.policy_server \
             --host=127.0.0.1 \
             --port=8080 \
             --fps=30 \
@@ -44,7 +44,7 @@ Start the policy server first, then the robot client.
 
     .. code-block:: bash
 
-        uv run --with "lerobot[async,pi]>=0.5.1" python -m lerobot.async_inference.robot_client \
+        uv run --with "lerobot[async,pi]>=0.6.0" python -m lerobot.async_inference.robot_client \
             --server_address=127.0.0.1:8080 \
             --robot.type=bi_widowxai_follower_robot \
             --robot.left_arm_ip_address=192.168.1.5 \

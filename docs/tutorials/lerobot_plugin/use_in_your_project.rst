@@ -25,7 +25,7 @@ The Packages
 
 - ``lerobot-teleoperator-trossen``: the leader / teleoperator plugin.
 
-Both require **Python ≥ 3.12** (they depend on ``lerobot >= 0.5.1``).
+Both require **Python ≥ 3.12** (they depend on ``lerobot >= 0.6.0``).
 They are not published to PyPI, so depend on them directly from Git.
 
 Add the Dependencies
@@ -81,14 +81,14 @@ VLA policies and async inference need additional LeRobot extras:
     * - ``async``
       - :doc:`async_inference` (the ``grpcio`` policy-server / robot-client transport)
 
-When you work from a clone of ``lerobot_trossen``, these are layered in per command with ``uv run --with "lerobot[pi]>=0.5.1"``.
+When you work from a clone of ``lerobot_trossen``, these are layered in per command with ``uv run --with "lerobot[pi]>=0.6.0"``.
 In your own project you can instead declare them once, so they are always installed and the ``--with`` prefix is no longer needed.
 
 Add the extras alongside the plugin packages:
 
 .. code-block:: bash
 
-    uv add "lerobot[pi,smolvla,async]>=0.5.1"
+    uv add "lerobot[pi,smolvla,async]>=0.6.0"
 
 Or in ``pyproject.toml``:
 
@@ -98,7 +98,7 @@ Or in ``pyproject.toml``:
     dependencies = [
         "lerobot-robot-trossen",
         "lerobot-teleoperator-trossen",
-        "lerobot[pi,smolvla,async]>=0.5.1",
+        "lerobot[pi,smolvla,async]>=0.6.0",
     ]
 
 .. note::

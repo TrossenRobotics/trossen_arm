@@ -5,7 +5,7 @@ Visualize
 Remote Visualization
 ====================
 
-If you uploaded your dataset to the Hugging Face Hub using ``--control.push_to_hub=true``, you can `visualize your dataset online <https://huggingface.co/spaces/lerobot/visualize_dataset>`_.
+If you uploaded your dataset to the Hugging Face Hub using ``--dataset.push_to_hub=true``, you can `visualize your dataset online <https://huggingface.co/spaces/lerobot/visualize_dataset>`_.
 To do so, copy and paste your repository ID into the provided field. Your repository ID follows the format:
 
 .. code-block:: bash
@@ -14,27 +14,11 @@ To do so, copy and paste your repository ID into the provided field. Your reposi
 
 You can retrieve your repository ID by running the following command in your terminal:
 
-.. tabs::
+.. code-block:: bash
 
-    .. group-tab:: Trossen AI Solo
+    echo ${HF_USER}/<dataset-id>
 
-        .. code-block:: bash
-
-            echo ${HF_USER}/trossen_ai_solo_test
-
-    .. group-tab:: Trossen AI Stationary
-
-        .. code-block:: bash
-
-            echo ${HF_USER}/trossen_ai_stationary_test
-
-    .. group-tab:: Trossen AI Mobile
-
-        .. code-block:: bash
-
-            echo ${HF_USER}/trossen_ai_mobile_test
-
-Here, ``${HF_USER}`` represents your Hugging Face username, and ``trossen_ai_xxxxxxx_test`` is the dataset ID you provided during the upload.
+Here, ``${HF_USER}`` represents your Hugging Face username, and ``<dataset-id>`` is the dataset ID you provided during the upload.
 
 Local Visualization
 ===================
@@ -47,7 +31,7 @@ You can also locally visualize episodes from a dataset on the hub by executing t
         --repo-id ${HF_USER}/<dataset-id> \
         --episode-index 0
 
-If you didn't upload the dataset (i.e., you used ``--control.push_to_hub=false``), you can still visualize it locally with:
+If you didn't upload the dataset (i.e., you used ``--dataset.push_to_hub=false``), you can still visualize it locally with:
 
 .. code-block:: bash
 

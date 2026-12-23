@@ -14,10 +14,18 @@ The Packages
 
 ``lerobot_trossen`` is a ``uv`` workspace that publishes two plugin packages:
 
-- ``lerobot-robot-trossen``: the follower-robot plugin (registers the ``widowxai_follower_robot``, ``bi_widowxai_follower_robot``, and ``mobileai_robot`` robot types).
+- ``lerobot-robot-trossen``: the follower-robot plugin, which registers these robot types:
+
+  - WidowX Core: ``widowxcore_follower_robot`` and ``bi_widowxcore_follower_robot``
+  - WidowX Pro: ``widowxpro_follower_robot`` and ``bi_widowxpro_follower_robot``
+  - WidowX Heavy: ``widowxheavy_follower_robot`` and ``bi_widowxheavy_follower_robot``
+  - WidowX AI: ``widowxai_follower_robot`` and ``bi_widowxai_follower_robot``
+  - Rivet: ``rivet_robot`` (base only), ``rivet_widowxcore_robot``, and ``rivet_widowxpro_robot``
+  - Mobile AI: ``mobileai_robot``
+
 - ``lerobot-teleoperator-trossen``: the leader / teleoperator plugin.
 
-Both require **Python ≥ 3.12** (they depend on ``lerobot >= 0.5.1``).
+Both require **Python ≥ 3.12** (they depend on ``lerobot >= 0.6.0``).
 They are not published to PyPI, so depend on them directly from Git.
 
 Add the Dependencies
@@ -73,14 +81,14 @@ VLA policies and async inference need additional LeRobot extras:
     * - ``async``
       - :doc:`async_inference` (the ``grpcio`` policy-server / robot-client transport)
 
-When you work from a clone of ``lerobot_trossen``, these are layered in per command with ``uv run --with "lerobot[pi]>=0.5.1"``.
+When you work from a clone of ``lerobot_trossen``, these are layered in per command with ``uv run --with "lerobot[pi]>=0.6.0"``.
 In your own project you can instead declare them once, so they are always installed and the ``--with`` prefix is no longer needed.
 
 Add the extras alongside the plugin packages:
 
 .. code-block:: bash
 
-    uv add "lerobot[pi,smolvla,async]>=0.5.1"
+    uv add "lerobot[pi,smolvla,async]>=0.6.0"
 
 Or in ``pyproject.toml``:
 
@@ -90,7 +98,7 @@ Or in ``pyproject.toml``:
     dependencies = [
         "lerobot-robot-trossen",
         "lerobot-teleoperator-trossen",
-        "lerobot[pi,smolvla,async]>=0.5.1",
+        "lerobot[pi,smolvla,async]>=0.6.0",
     ]
 
 .. note::
@@ -105,16 +113,15 @@ With the dependencies declared, run the LeRobot entry points directly through yo
 
 .. code-block:: bash
 
-    uv run lerobot-record \
-        --robot.type=widowxai_follower_robot \
+    uv run lerobot-rollout \
+        --robot.type=widowxpro_follower_robot \
         --robot.ip_address=192.168.1.4 \
         --robot.id=follower \
-        --robot.cameras='{
-            cam_main: {type: intelrealsense, serial_number_or_name: "0123456789", width: 640, height: 480, fps: 30}
-            }' \
+        --robot.cameras="{
+            cam_main: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30}
+            }" \
         --display_data=false \
-        --dataset.repo_id=${HF_USER}/eval_trossen_ai_solo_test \
-        --dataset.single_task="Grab the cube" \
+        --task="Grab the cube" \
         --policy.path=${HF_USER}/my_pi05_policy
 
 See :doc:`train_and_evaluate` for the full evaluation workflow.

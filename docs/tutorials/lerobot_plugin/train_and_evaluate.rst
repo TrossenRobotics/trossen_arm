@@ -5,18 +5,88 @@ Training and Evaluating a Policy
 Training a Policy
 =================
 
-To train a policy to control your robot, use the :guilabel:`train.py` script.
+To train a policy to control your robot, use the ``lerobot-train`` script.
 A few arguments are required.
+Replace ``<dataset-id>`` with the ID of your recorded dataset, which includes the timestamp added during recording (e.g. ``widowxcore-cube-pickup_20261223_143000``).
 Here is an example command:
 
 .. tabs::
+
+    .. group-tab:: Left Glide - Core
+
+        .. code-block:: bash
+
+            uv run lerobot-train \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
+                --policy.type=act \
+                --output_dir=outputs/train/act_trossen_widowxcore-cube-pickup \
+                --job_name=act_trossen_widowxcore-cube-pickup \
+                --policy.device=cuda \
+                --wandb.enable=true \
+                --policy.repo_id=${HF_USER}/my_policy
+
+    .. group-tab:: Left Glide - Pro
+
+        .. code-block:: bash
+
+            uv run lerobot-train \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
+                --policy.type=act \
+                --output_dir=outputs/train/act_trossen_widowxpro-cube-pickup \
+                --job_name=act_trossen_widowxpro-cube-pickup \
+                --policy.device=cuda \
+                --wandb.enable=true \
+                --policy.repo_id=${HF_USER}/my_policy
+
+    .. group-tab:: Cockpit - Core Workbench
+
+        .. code-block:: bash
+
+            uv run lerobot-train \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
+                --policy.type=act \
+                --output_dir=outputs/train/act_trossen_bimanual-widowxcore-handover-cube \
+                --job_name=act_trossen_bimanual-widowxcore-handover-cube \
+                --policy.device=cuda \
+                --wandb.enable=true \
+                --policy.repo_id=${HF_USER}/my_policy
+
+    .. group-tab:: Cockpit - Pro Workbench
+
+        .. code-block:: bash
+
+            uv run lerobot-train \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
+                --policy.type=act \
+                --output_dir=outputs/train/act_trossen_bimanual-widowxpro-handover-cube \
+                --job_name=act_trossen_bimanual-widowxpro-handover-cube \
+                --policy.device=cuda \
+                --wandb.enable=true \
+                --policy.repo_id=${HF_USER}/my_policy
+
+    .. group-tab:: Cockpit - Rivet
+
+        Make sure the Cockpit has a wired Ethernet connection with the Rivet.
+
+        .. TODO(@schromya): Link to the Rivet wired teleoperation setup
+
+        .. code-block:: bash
+
+            uv run lerobot-train \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
+                --policy.type=act \
+                --output_dir=outputs/train/act_trossen_rivet-pick-and-place \
+                --job_name=act_trossen_rivet-pick-and-place \
+                --policy.device=cuda \
+                --wandb.enable=true \
+                --policy.repo_id=${HF_USER}/my_policy
 
     .. group-tab:: Trossen AI Solo
 
         .. code-block:: bash
 
             uv run lerobot-train \
-                --dataset.repo_id=${HF_USER}/trossen_ai_solo_test \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
                 --policy.type=act \
                 --output_dir=outputs/train/act_trossen_ai_solo_test \
                 --job_name=act_trossen_ai_solo_test \
@@ -29,7 +99,7 @@ Here is an example command:
         .. code-block:: bash
 
             uv run lerobot-train \
-                --dataset.repo_id=${HF_USER}/trossen_ai_stationary_test \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
                 --policy.type=act \
                 --output_dir=outputs/train/act_trossen_ai_stationary_test \
                 --job_name=act_trossen_ai_stationary_test \
@@ -42,7 +112,7 @@ Here is an example command:
         .. code-block:: bash
 
             uv run lerobot-train \
-                --dataset.repo_id=${HF_USER}/trossen_ai_mobile_test \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
                 --policy.type=act \
                 --output_dir=outputs/train/act_trossen_ai_mobile_test \
                 --job_name=act_trossen_ai_mobile_test \
@@ -53,7 +123,7 @@ Here is an example command:
 Explanation of the Command
 --------------------------
 
-#. We provided the dataset using ``--dataset.repo_id=${HF_USER}/trossen_ai_xxxxxxx_test``.
+#. We provided the dataset using ``--dataset.repo_id=${HF_USER}/<dataset-id>``.
 #. We specified the policy with ``--policy.type=act``, which loads configurations from `configuration_act.py <https://github.com/Interbotix/lerobot/blob/trossen-ai/lerobot/common/policies/act/configuration_act.py>`_.
    This policy will automatically adapt to the number of motor states, motor actions, and cameras recorded in your dataset.
 #. We set ``--policy.device=cuda`` to train on an NVIDIA GPU.
@@ -109,11 +179,103 @@ You can evaluate your trained policy on your robot using the script below:
 
 .. tabs::
 
+    .. group-tab:: Left Glide - Core
+
+        .. code-block:: bash
+
+            uv run lerobot-rollout \
+                --robot.type=widowxcore_follower_robot \
+                --robot.ip_address=192.168.1.4 \
+                --robot.id=follower \
+                --robot.cameras="{
+                    cam_main: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    cam_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30}
+                    }" \
+                --robot.staged_positions='[0, 0, 0, 0, 0, -0.785, 0]' \
+                --display_data=false \
+                --task="Grab the cube" \
+                --policy.path=${HF_USER}/my_policy
+
+    .. group-tab:: Left Glide - Pro
+
+        .. code-block:: bash
+
+            uv run lerobot-rollout \
+                --robot.type=widowxpro_follower_robot \
+                --robot.ip_address=192.168.1.4 \
+                --robot.id=follower \
+                --robot.cameras="{
+                    cam_main: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    cam_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30}
+                    }" \
+                --robot.staged_positions='[0, 0, 0, 0, 0, -0.785, 0]' \
+                --display_data=false \
+                --task="Grab the cube" \
+                --policy.path=${HF_USER}/my_policy
+
+    .. group-tab:: Cockpit - Core Workbench
+
+        .. code-block:: bash
+
+            uv run lerobot-rollout \
+                --robot.type=bi_widowxcore_follower_robot \
+                --robot.left_arm_ip_address=192.168.1.4 \
+                --robot.right_arm_ip_address=192.168.1.5 \
+                --robot.id=bimanual_follower \
+                --robot.cameras="{
+                    cam_high: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    cam_left_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    cam_right_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    }" \
+                --display_data=false \
+                --task="Grab and handover the red cube to the other arm" \
+                --policy.path=${HF_USER}/my_policy
+
+    .. group-tab:: Cockpit - Pro Workbench
+
+        .. code-block:: bash
+
+            uv run lerobot-rollout \
+                --robot.type=bi_widowxpro_follower_robot \
+                --robot.left_arm_ip_address=192.168.1.4 \
+                --robot.right_arm_ip_address=192.168.1.5 \
+                --robot.id=bimanual_follower \
+                --robot.cameras="{
+                    cam_high: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    cam_left_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    cam_right_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    }" \
+                --display_data=false \
+                --task="Grab and handover the red cube to the other arm" \
+                --policy.path=${HF_USER}/my_policy
+
+    .. group-tab:: Cockpit - Rivet
+
+        Make sure the Cockpit has a wired Ethernet connection with the Rivet.
+
+        .. TODO(@schromya): Link to the Rivet wired teleoperation setup
+
+        .. code-block:: bash
+
+            uv run lerobot-rollout \
+                --robot.type=rivet_widowxpro_robot \
+                --robot.left_arm_ip_address=192.168.1.4 \
+                --robot.right_arm_ip_address=192.168.1.5 \
+                --robot.id=rivet_follower \
+                --robot.cameras="{
+                    cam_high: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    cam_left_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    cam_right_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    }" \
+                --display_data=false \
+                --task="Pick and place the object" \
+                --policy.path=${HF_USER}/my_policy
+
     .. group-tab:: Trossen AI Solo
 
         .. code-block:: bash
 
-            uv run lerobot-record \
+            uv run lerobot-rollout \
                 --robot.type=widowxai_follower_robot \
                 --robot.ip_address=192.168.1.4 \
                 --robot.id=follower \
@@ -122,15 +284,14 @@ You can evaluate your trained policy on your robot using the script below:
                     cam_wrist: {type: intelrealsense, serial_number_or_name: "0123456789", width: 640, height: 480, fps: 30}
                     }' \
                 --display_data=false \
-                --dataset.repo_id=${HF_USER}/eval_trossen_ai_solo_test \
-                --dataset.single_task="Grab the cube" \
+                --task="Grab the cube" \
                 --policy.path=${HF_USER}/my_policy
 
     .. group-tab:: Trossen AI Stationary
 
         .. code-block:: bash
 
-            uv run lerobot-record \
+            uv run lerobot-rollout \
                 --robot.type=bi_widowxai_follower_robot \
                 --robot.left_arm_ip_address=192.168.1.5 \
                 --robot.right_arm_ip_address=192.168.1.4 \
@@ -142,15 +303,14 @@ You can evaluate your trained policy on your robot using the script below:
                     cam_right_wrist: {type: intelrealsense, serial_number_or_name: "0123456789", width: 640, height: 480, fps: 30}
                     }' \
                 --display_data=false \
-                --dataset.repo_id=${HF_USER}/eval_trossen_ai_stationary_test \
-                --dataset.single_task="Grab and handover the red cube to the other arm" \
+                --task="Grab and handover the red cube to the other arm" \
                 --policy.path=${HF_USER}/my_policy
 
     .. group-tab:: Trossen AI Mobile
 
         .. code-block:: bash
 
-            uv run lerobot-record \
+            uv run lerobot-rollout \
                 --robot.type=mobileai_robot \
                 --robot.left_arm_ip_address=192.168.1.5 \
                 --robot.right_arm_ip_address=192.168.1.4 \
@@ -161,9 +321,13 @@ You can evaluate your trained policy on your robot using the script below:
                     cam_right_wrist: {type: intelrealsense, serial_number_or_name: "0123456789", width: 640, height: 480, fps: 30}
                     }' \
                 --display_data=false \
-                --dataset.repo_id=${HF_USER}/eval_trossen_ai_mobile_test \
-                --dataset.single_task="Pick and place the object" \
+                --task="Pick and place the object" \
                 --policy.path=${HF_USER}/my_policy
+
+.. tip::
+
+    The policy runs until you press :kbd:`CTRL+C` in the terminal.
+    To stop automatically, set a time limit in seconds with ``--duration`` (e.g. ``--duration=60``).
 
 .. note::
 
@@ -178,20 +342,21 @@ You can evaluate your trained policy on your robot using the script below:
 Key Differences from Training Data Recording
 --------------------------------------------
 
+#. Script:
+
+    - Evaluation uses ``lerobot-rollout`` instead of ``lerobot-record``, which only collects data and does not run policies.
+    - The task is set with ``--task`` instead of ``--dataset.single_task``.
+
 #. Policy Checkpoint:
 
-    - The command includes ``--policy.path``, which specifies the path to the trained policy checkpoint (e.g., :guilabel:`outputs/train/act_trossen_ai_xxxxx_test/checkpoints/last/pretrained_model`).
-    - If you uploaded the model checkpoint to Hugging Face Hub, you can also specify it as: ``--control.policy.path=${HF_USER}/act_trossen_ai_xxxxx_test``.
+    - The command includes ``--policy.path``, which specifies the path to the trained policy checkpoint (e.g., :guilabel:`outputs/train/<job-name>/checkpoints/last/pretrained_model`).
+    - If you uploaded the model checkpoint to Hugging Face Hub, you can also specify it as: ``--policy.path=${HF_USER}/my_policy``.
 
-#. Dataset Naming Convention:
+#. Recording:
 
-    - The dataset name now begins with ``eval_`` (e.g., ``${HF_USER}/eval_act_trossen_ai_xxxxx_test``) to indicate that this is an evaluation dataset.
-
-#. Image Writing Process:
-
-    - We set ``--num_image_writer_processes=1`` instead of the default ``0``.
-    - On some systems, using a dedicated process for writing images (from multiple cameras) allows achieving a consistent 30 FPS during inference.
-    - You can experiment with different values of ``--num_image_writer_processes`` to optimize performance.
+    - By default, ``lerobot-rollout`` runs the policy without recording a dataset.
+    - To record evaluation episodes, add ``--strategy.type=episodic`` and ``--dataset.repo_id=${HF_USER}/rollout_<dataset-name>``, and replace ``--task`` with ``--dataset.single_task``.
+    - The dataset name must begin with ``rollout_`` to indicate that it was recorded while running a policy.
 
 Evaluating VLA Policies
 =======================
@@ -199,11 +364,11 @@ Evaluating VLA Policies
 The examples above evaluate an **ACT** policy, which the lean base install (:doc:`setup`) runs directly.
 **VLA policies (π₀, π₀.₅, SmolVLA) need extra dependencies** (``transformers``/``peft``) that the base install omits.
 
-If you cloned and synced ``lerobot_trossen``, layer the extras at run time by prefixing the command with ``uv run --with "lerobot[pi]>=0.5.1"`` (use ``[smolvla]`` for SmolVLA):
+If you cloned and synced ``lerobot_trossen``, layer the extras at run time by prefixing the command with ``uv run --with "lerobot[pi]>=0.6.0"`` (use ``[smolvla]`` for SmolVLA):
 
 .. code-block:: bash
 
-    uv run --with "lerobot[pi]>=0.5.1" lerobot-record \
+    uv run --with "lerobot[pi]>=0.6.0" lerobot-rollout \
         --robot.type=widowxai_follower_robot \
         --robot.ip_address=192.168.1.4 \
         --robot.id=follower \
@@ -211,13 +376,12 @@ If you cloned and synced ``lerobot_trossen``, layer the extras at run time by pr
             cam_main: {type: intelrealsense, serial_number_or_name: "0123456789", width: 640, height: 480, fps: 30}
             }' \
         --display_data=false \
-        --dataset.repo_id=${HF_USER}/eval_trossen_ai_solo_test \
-        --dataset.single_task="Grab the cube" \
+        --task="Grab the cube" \
         --policy.path=${HF_USER}/my_pi05_policy
 
-If you use your own project (:doc:`use_in_your_project`) and declared the ``pi`` / ``smolvla`` extras there, omit the ``--with "lerobot[pi]>=0.5.1"`` prefix and run ``lerobot-record`` directly.
+If you use your own project (:doc:`use_in_your_project`) and declared the ``pi`` / ``smolvla`` extras there, omit the ``--with "lerobot[pi]>=0.6.0"`` prefix and run ``lerobot-rollout`` directly.
 
 .. note::
 
-    Synchronous evaluation with ``lerobot-record`` runs the policy in the robot control loop, which large VLAs are often too slow for.
+    Synchronous evaluation with ``lerobot-rollout`` runs the policy in the robot control loop, which large VLAs are often too slow for.
     For responsive on-robot VLA evaluation, prefer the :doc:`async_inference` flow, which runs the policy in a separate server process.

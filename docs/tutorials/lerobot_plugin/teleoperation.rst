@@ -105,8 +105,8 @@ By running the following code, you can start your first **SAFE** teleoperation:
                     cam_right_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
                     }" \
                 --teleop.type=bi_rivet_glide_leader_teleop \
-                --teleop.left_arm_ip_address=192.168.1.2 \
-                --teleop.right_arm_ip_address=192.168.1.3 \
+                --teleop.left_arm_ip_address=192.168.2.2 \
+                --teleop.right_arm_ip_address=192.168.2.3 \
                 --teleop.id=rivet_leader \
                 --display_data=false
 

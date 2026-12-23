@@ -138,8 +138,32 @@ Record two episodes and upload your dataset to the Hugging Face Hub:
         .. TODO(@schromya): Link to the Rivet wired teleoperation setup
 
         .. code-block:: bash
-            :emphasize-lines: 16-21
+            :emphasize-lines: 17-22,40-45
 
+            # Resets the base odometry at the start of every episode, so base positions are relative to where the episode began
+            uv run lerobot-rivet-record \
+                --robot.type=rivet_widowxpro_robot \
+                --robot.left_arm_ip_address=192.168.1.4 \
+                --robot.right_arm_ip_address=192.168.1.5 \
+                --robot.id=rivet_follower \
+                --robot.cameras="{
+                    cam_high: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    cam_left_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    cam_right_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                    }" \
+                --teleop.type=bi_rivet_glide_leader_teleop \
+                --teleop.left_arm_ip_address=192.168.2.2 \
+                --teleop.right_arm_ip_address=192.168.2.3 \
+                --teleop.id=rivet_leader \
+                --display_data=true \
+                --dataset.repo_id=${HF_USER}/rivet-pick-and-place \
+                --dataset.episode_time_s=60 \
+                --dataset.reset_time_s=15 \
+                --dataset.num_episodes=2 \
+                --dataset.push_to_hub=true \
+                --dataset.single_task="Pick and place the object"
+
+            # Does not reset the base odometry, so base positions carry over from one episode to the next
             uv run lerobot-record \
                 --robot.type=rivet_widowxpro_robot \
                 --robot.left_arm_ip_address=192.168.1.4 \
@@ -151,8 +175,8 @@ Record two episodes and upload your dataset to the Hugging Face Hub:
                     cam_right_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
                     }" \
                 --teleop.type=bi_rivet_glide_leader_teleop \
-                --teleop.left_arm_ip_address=192.168.1.2 \
-                --teleop.right_arm_ip_address=192.168.1.3 \
+                --teleop.left_arm_ip_address=192.168.2.2 \
+                --teleop.right_arm_ip_address=192.168.2.3 \
                 --teleop.id=rivet_leader \
                 --display_data=true \
                 --dataset.repo_id=${HF_USER}/rivet-pick-and-place \
@@ -394,8 +418,33 @@ For ZED cameras, you can also reduce the resolution (the width/height must be pr
        .. TODO(@schromya): Link to the Rivet wired teleoperation setup
 
        .. code-block:: bash
-           :emphasize-lines: 7,8,9,21,22
+           :emphasize-lines: 8-10,22-23,32-34,46-47
 
+           # Resets the base odometry at the start of every episode, so base positions are relative to where the episode began
+           uv run lerobot-rivet-record \
+               --robot.type=rivet_widowxpro_robot \
+               --robot.left_arm_ip_address=192.168.1.4 \
+               --robot.right_arm_ip_address=192.168.1.5 \
+               --robot.id=rivet_follower \
+               --robot.cameras="{
+                   cam_high: {type: zed, serial_number: 12345678, resolution: HD1200, width: 640, height: 400, fps: 30},
+                   cam_left_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 640, height: 400, fps: 30},
+                   cam_right_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 640, height: 400, fps: 30},
+                   }" \
+               --teleop.type=bi_rivet_glide_leader_teleop \
+               --teleop.left_arm_ip_address=192.168.2.2 \
+               --teleop.right_arm_ip_address=192.168.2.3 \
+               --teleop.id=rivet_leader \
+               --dataset.repo_id=${HF_USER}/rivet-pick-and-place \
+               --dataset.episode_time_s=60 \
+               --dataset.reset_time_s=15 \
+               --dataset.num_episodes=2 \
+               --dataset.push_to_hub=true \
+               --dataset.single_task="Pick and place the object" \
+               --dataset.num_image_writer_threads_per_camera=8 \
+               --display_data=false
+
+           # Does not reset the base odometry, so base positions carry over from one episode to the next
            uv run lerobot-record \
                --robot.type=rivet_widowxpro_robot \
                --robot.left_arm_ip_address=192.168.1.4 \
@@ -407,8 +456,8 @@ For ZED cameras, you can also reduce the resolution (the width/height must be pr
                    cam_right_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 640, height: 400, fps: 30},
                    }" \
                --teleop.type=bi_rivet_glide_leader_teleop \
-               --teleop.left_arm_ip_address=192.168.1.2 \
-               --teleop.right_arm_ip_address=192.168.1.3 \
+               --teleop.left_arm_ip_address=192.168.2.2 \
+               --teleop.right_arm_ip_address=192.168.2.3 \
                --teleop.id=rivet_leader \
                --dataset.repo_id=${HF_USER}/rivet-pick-and-place \
                --dataset.episode_time_s=60 \

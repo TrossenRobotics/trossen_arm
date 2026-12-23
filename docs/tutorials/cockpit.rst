@@ -59,7 +59,7 @@ The Cockpit has a single wired network.
     :header-rows: 1
 
     * - Description
-      - Network
+      - Value
     * - Name
       - ``eth0``
     * - Netmask
@@ -104,7 +104,7 @@ Below are the steps to SSH into the Pi via Ethernet:
         Cockpit Ethernet port.
 
 #.  Finally, SSH into the Cockpit with the Pi's IP address.
-    Enter the Pi's password when prompted (see :ref:`tutorials/cockpit:Default Credentials`):
+    Enter the Pi's password when prompted (see :ref:`tutorials/cockpit:Connecting to the Cockpit`):
 
     .. code-block:: bash
 

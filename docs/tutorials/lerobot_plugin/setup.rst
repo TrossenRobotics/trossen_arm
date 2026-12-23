@@ -37,6 +37,25 @@ On your computer:
         cd ~/lerobot_trossen
         uv pip list | grep lerobot
 
+#. If your followers are using ZED cameras, you must also install the following:
+
+    a. Install the ZED SDK `v5.4 <https://www.stereolabs.com/en-fr/developers/release/5.4>`_ or `v5.5 <https://www.stereolabs.com/en-fr/developers/release/5.5>`_.
+
+    #. Install the additional ZED dependencies, using the extra that matches your ZED SDK version:
+
+        .. code-block:: bash
+
+            uv sync --extra zed-5-5   # ZED SDK 5.5
+            uv sync --extra zed-5-4   # ZED SDK 5.4
+
+    #. Verify the installation by listing your cameras: ``uv run lerobot-find-zed-cameras``.
+
+    #. [JETSON ONLY] If you are on a Jetson, the "NEURAL" depth modes also need the ZED AI and TensorRT libraries on the library path:
+
+        .. code-block:: bash
+
+            export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH
+
 #. For Trossen AI Mobile only, configure the SLATE mobile base:
 
     The SLATE mobile base uses a USB-Serial converter to communicate with the host computer.

@@ -1,6 +1,6 @@
-========================
-Trossen AI Configuration
-========================
+=====================
+Trossen Configuration
+=====================
 
 In order to use the Trossen AI Kits with LeRobot, you need to identify specifications for your setup.
 The specifications include the IP address, model_name, and camera serial numbers.
@@ -15,20 +15,37 @@ The configuration File for the leader arm for the Trossen AI Kits with LeRobot c
 
 .. tabs::
 
-    .. group-tab:: WidowXAI Follower
+    .. group-tab:: WidowX Follower
 
         .. code-block:: python
 
-            @RobotConfig.register_subclass("widowxai_follower_robot")
+            class WidowXCoreEndEffector(str, Enum):
+                core_follower_delta_zed_x_nano = "core_follower_delta_zed_x_nano"
+                core_follower_compliant_zed_x_nano = "core_follower_compliant_zed_x_nano"
+
+
+            class WidowXProEndEffector(str, Enum):
+                pro_follower_delta_zed_x_nano = "pro_follower_delta_zed_x_nano"
+                pro_follower_compliant_zed_x_nano = "pro_follower_compliant_zed_x_nano"
+
+
+            class WidowXHeavyEndEffector(str, Enum):
+                heavy_base = "heavy_base"
+
+
+            # Shared configuration for all WidowX followers.
             @dataclass
-            class WidowXAIFollowerConfig(RobotConfig):
+            class WidowXFollowerConfig(RobotConfig):
                 # IP address of the arm
                 ip_address: str
 
                 # `max_relative_target` limits the magnitude of the relative positional target vector for
-                # safety purposes. Set this to a positive scalar to have the same value for all motors, or a
-                # list that is the same length as the number of motors in your follower arms.
-                max_relative_target: float | None = 5.0
+                # safety purposes. Set this to a positive scalar to have the same value for all motors or None
+                # to have no limit.
+                max_relative_target: float | None = None
+
+                # End effector type. Each subclass narrows the valid options.
+                end_effector: Enum | None = None
 
                 # Multiplier for computing minimum time (in seconds) for the arm to reach a target position.
                 # The final goal time is computed as: min_time_to_move = multiplier / fps.
@@ -40,13 +57,27 @@ The configuration File for the leader arm for the Trossen AI Kits with LeRobot c
                 # Control loop rate in Hz
                 loop_rate: int = 30
 
+                # Include per-joint velocity (`.vel`) in observations.
+                include_velocity: bool = False
+
+                # Include per-joint effort (`.eff`) in observations. This is the total motor effort, combining
+                # gravity, friction, and any external load. Measured in Nm for the arm joints and N for the
+                # gripper carriage. Nonzero even when the arm is holding still against gravity.
+                include_effort: bool = False
+
+                # Include per-joint external effort (`.ext_eff`) in observations. This is the estimated
+                # externally applied effort, after gravity and friction compensation. Measured in Nm for the
+                # arm joints and N for the gripper carriage. Useful for contact and force sensing; an unloaded
+                # arm reports values near zero.
+                include_external_effort: bool = False
+
                 # cameras
                 cameras: dict[str, CameraConfig] = field(default_factory=dict)
-                # Troubleshooting: If one of your IntelRealSense cameras freeze during
+                # Troubleshooting: If one of your RealSense cameras freeze during
                 # data recording due to bandwidth limit, you might need to plug the camera
                 # on another USB hub or PCIe card.
 
-                # Joint names for the WidowX AI follower arm
+                # Joint names for the WidowX follower arm
                 joint_names: list[str] = field(
                     default_factory=lambda: [
                         "joint_0",
@@ -63,27 +94,60 @@ The configuration File for the leader arm for the Trossen AI Kits with LeRobot c
                 #
                 # The robot will move to these positions when first started and before the arm is sent to the
                 # sleep position.
+                staged_positions: list[float] = field(default_factory=lambda: [0, 0, 0, 0, 0, 0, 0])
+
+            @RobotConfig.register_subclass("widowxai_follower_robot")
+            @dataclass
+            class WidowXAIFollowerConfig(WidowXFollowerConfig):
+                # All other configuration is in WidowXFollowerConfig
+
+                # "Staged" positions in rad for the arm and m for the gripper
+                #
+                # The robot will move to these positions when first started and before the arm is sent to the
+                # sleep position.
                 staged_positions: list[float] = field(
                     default_factory=lambda: [0, np.pi / 3, np.pi / 6, np.pi / 5, 0, 0, 0]
                 )
 
+            @RobotConfig.register_subclass("widowxcore_follower_robot")
+            @dataclass
+            class WidowXCoreFollowerConfig(WidowXFollowerConfig):
+                end_effector: WidowXCoreEndEffector = (
+                    WidowXCoreEndEffector.core_follower_delta_zed_x_nano
+                )
 
-    .. group-tab:: Bi WidowXAI Follower
+
+            @RobotConfig.register_subclass("widowxpro_follower_robot")
+            @dataclass
+            class WidowXProFollowerConfig(WidowXFollowerConfig):
+                end_effector: WidowXProEndEffector = (
+                    WidowXProEndEffector.pro_follower_delta_zed_x_nano
+                )
+
+
+            @RobotConfig.register_subclass("widowxheavy_follower_robot")
+            @dataclass
+            class WidowXHeavyFollowerConfig(WidowXFollowerConfig):
+                end_effector: WidowXHeavyEndEffector = WidowXHeavyEndEffector.heavy_base
+
+    .. group-tab:: Bi WidowX Follower
 
         .. code-block:: python
 
-            @RobotConfig.register_subclass("bi_widowxai_follower_robot")
             @dataclass
-            class BiWidowXAIFollowerRobotConfig(RobotConfig):
+            class BiWidowXFollowerRobotConfig(RobotConfig):
                 # IP address of the arms
                 left_arm_ip_address: str
                 right_arm_ip_address: str
 
                 # `max_relative_target` limits the magnitude of the relative positional target vector for
-                # safety purposes. Set this to a positive scalar to have the same value for all motors, or a
-                # list that is the same length as the number of motors in your follower arms.
+                # safety purposes. Set this to a positive scalar to have the same value for all motors
                 left_arm_max_relative_target: float | None = None
                 right_arm_max_relative_target: float | None = None
+
+                # End effector type for each arm. Each subclass narrows the valid options.
+                left_arm_end_effector: Enum | None = None
+                right_arm_end_effector: Enum | None = None
 
                 # Multiplier for computing minimum time (in seconds) for the arm to reach a target position.
                 # The final goal time is computed as: min_time_to_move = multiplier / fps.
@@ -96,9 +160,149 @@ The configuration File for the leader arm for the Trossen AI Kits with LeRobot c
                 # Expected control loop rate in Hz (shared between both arms).
                 loop_rate: int = 30
 
+                # Include per-joint velocity (`.vel`) in observations (shared between both arms).
+                include_velocity: bool = False
+
+                # Include per-joint effort (`.eff`) in observations. This is the total motor effort, combining
+                # gravity, friction, and any external load. Measured in Nm for the arm joints and N for the
+                # gripper carriage. Nonzero even when the arm is holding still against gravity. Shared between
+                # both arms.
+                include_effort: bool = False
+
+                # Include per-joint external effort (`.ext_eff`) in observations. This is the estimated
+                # externally applied effort, after gravity and friction compensation. Measured in Nm for the
+                # arm joints and N for the gripper carriage. Useful for contact and force sensing; an unloaded
+                # arm reports values near zero. Shared between both arms.
+                include_external_effort: bool = False
+
                 # cameras (shared between both arms)
                 cameras: dict[str, CameraConfig] = field(default_factory=dict)
+                # Troubleshooting: If one of your RealSense cameras freeze during
+                # data recording due to bandwidth limit, you might need to plug the camera
+                # on another USB hub or PCIe card.
 
+                # Joint names for each arm.
+                left_arm_joint_names: list[str] = field(
+                    default_factory=lambda: [
+                        "left_joint_0",
+                        "left_joint_1",
+                        "left_joint_2",
+                        "left_joint_3",
+                        "left_joint_4",
+                        "left_joint_5",
+                        "left_left_carriage_joint",
+                    ]
+                )
+                right_arm_joint_names: list[str] = field(
+                    default_factory=lambda: [
+                        "right_joint_0",
+                        "right_joint_1",
+                        "right_joint_2",
+                        "right_joint_3",
+                        "right_joint_4",
+                        "right_joint_5",
+                        "right_left_carriage_joint",
+                    ]
+                )
+
+                # "Staged" positions in rad for the arm and m for the gripper
+                #
+                # The arms will move to these positions when first started and before they are sent to the
+                # sleep position.
+                left_arm_staged_positions: list[float] = field(
+                    default_factory=lambda: [0, 0, 0, 0, 0, -np.pi / 4, 0]
+                )
+                right_arm_staged_positions: list[float] = field(
+                    default_factory=lambda: [0, 0, 0, 0, 0, np.pi / 4, 0]
+                )
+
+            @RobotConfig.register_subclass("bi_widowxai_follower_robot")
+            @dataclass
+            class BiWidowXAIFollowerRobotConfig(BiWidowXFollowerRobotConfig):
+                # All other configuration is in BiWidowXFollowerRobotConfig
+
+                # "Staged" positions in rad for the arm and m for the gripper
+                #
+                # The arms will move to these positions when first started and before they are sent to the
+                # sleep position.
+                left_arm_staged_positions: list[float] = field(
+                    default_factory=lambda: [0, np.pi / 3, np.pi / 6, np.pi / 5, 0, 0, 0]
+                )
+                right_arm_staged_positions: list[float] = field(
+                    default_factory=lambda: [0, np.pi / 3, np.pi / 6, np.pi / 5, 0, 0, 0]
+                )
+
+            @RobotConfig.register_subclass("bi_widowxcore_follower_robot")
+            @dataclass
+            class BiWidowXCoreFollowerRobotConfig(BiWidowXFollowerRobotConfig):
+                # All other configuration is in BiWidowXFollowerRobotConfig
+                left_arm_end_effector: WidowXCoreEndEffector = (
+                    WidowXCoreEndEffector.core_follower_delta_zed_x_nano
+                )
+                right_arm_end_effector: WidowXCoreEndEffector = (
+                    WidowXCoreEndEffector.core_follower_delta_zed_x_nano
+                )
+
+
+            @RobotConfig.register_subclass("bi_widowxpro_follower_robot")
+            @dataclass
+            class BiWidowXProFollowerRobotConfig(BiWidowXFollowerRobotConfig):
+                # All other configuration is in BiWidowXFollowerRobotConfig
+                left_arm_end_effector: WidowXProEndEffector = (
+                    WidowXProEndEffector.pro_follower_delta_zed_x_nano
+                )
+                right_arm_end_effector: WidowXProEndEffector = (
+                    WidowXProEndEffector.pro_follower_delta_zed_x_nano
+                )
+
+
+            @RobotConfig.register_subclass("bi_widowxheavy_follower_robot")
+            @dataclass
+            class BiWidowXHeavyFollowerRobotConfig(BiWidowXFollowerRobotConfig):
+                # All other configuration is in BiWidowXFollowerRobotConfig
+                left_arm_end_effector: WidowXHeavyEndEffector = WidowXHeavyEndEffector.heavy_base
+                right_arm_end_effector: WidowXHeavyEndEffector = WidowXHeavyEndEffector.heavy_base
+
+    .. group-tab:: Rivet Follower
+
+        .. code-block:: python
+
+            # Configuration for a Rivet base without arms.
+            @RobotConfig.register_subclass("rivet_robot")
+            @dataclass
+            class RivetRobotConfig(RobotConfig):
+                # cameras
+                cameras: dict[str, CameraConfig] = field(default_factory=dict)
+
+                # Lift position to move to on connect (m above the bottom soft bound).
+                lift_staged_position: float = 0.5
+
+                # Cruise velocity used when moving the lift to a commanded position (m/s).
+                lift_velocity: float = 0.2
+
+
+            # Shared configuration for all Rivet robots with WidowX arms.
+            @dataclass
+            class RivetWidowXRobotConfig(RivetRobotConfig, BiWidowXFollowerRobotConfig):
+                # All other configuration is in RivetRobotConfig and BiWidowXFollowerRobotConfig
+                pass
+
+
+            # Bi*FollowerRobotConfig must be listed first to use its model-specific end effectors.
+            @RobotConfig.register_subclass("rivet_widowxcore_robot")
+            @dataclass
+            class RivetWidowXCoreRobotConfig(
+                BiWidowXCoreFollowerRobotConfig, RivetWidowXRobotConfig
+            ):
+                # All other configuration is in BiWidowXCoreFollowerRobotConfig and RivetWidowXRobotConfig
+                pass
+
+
+            @RobotConfig.register_subclass("rivet_widowxpro_robot")
+            @dataclass
+            class RivetWidowXProRobotConfig(BiWidowXProFollowerRobotConfig, RivetWidowXRobotConfig):
+                # All other configuration is in BiWidowXProFollowerRobotConfig and RivetWidowXRobotConfig
+                pass
 
     .. group-tab:: Mobile AI
 
@@ -111,18 +315,17 @@ The configuration File for the leader arm for the Trossen AI Kits with LeRobot c
                 # The base of the kit does not require any configuration parameters.
                 enable_base_motor_torque: bool = False
 
-
-    .. group-tab:: WidowXAI Leader
+    .. group-tab:: Glide Leader
 
         .. code-block:: python
 
-            @TeleoperatorConfig.register_subclass("widowxai_leader_teleop")
+            # Shared configuration for all Trossen leader arms (WidowX and Glide).
             @dataclass
-            class WidowXAILeaderTeleopConfig(TeleoperatorConfig):
+            class TrossenLeaderTeleopConfig(TeleoperatorConfig):
                 # IP address of the arm
                 ip_address: str
 
-                # Joint names for the WidowX AI leader arm
+                # Joint names for the leader arm
                 joint_names: list[str] = field(
                     default_factory=lambda: [
                         "joint_0",
@@ -135,6 +338,119 @@ The configuration File for the leader arm for the Trossen AI Kits with LeRobot c
                     ]
                 )
 
+
+            @dataclass
+            class GlideLeaderTeleopConfig(TrossenLeaderTeleopConfig):
+                # IP address and joint names are in TrossenLeaderTeleopConfig
+
+                # The effort (N) that the Glide trigger maintains against the finger.
+                trigger_effort: float = 0.0
+
+                # The trigger is remapped linearly from its physical position to the range within
+                # [trigger_remapping_min, trigger_remapping_max].
+                trigger_remapping_min: float = 0.0
+                trigger_remapping_max: float = 0.044  # Defaults to range of WidowX follower
+
+
+            @TeleoperatorConfig.register_subclass("glideleft_leader_teleop")
+            @dataclass
+            class GlideLeftLeaderTeleopConfig(GlideLeaderTeleopConfig):
+                # All other configuration is in GlideLeaderTeleopConfig
+                pass
+
+
+            @TeleoperatorConfig.register_subclass("glideright_leader_teleop")
+            @dataclass
+            class GlideRightLeaderTeleopConfig(GlideLeaderTeleopConfig):
+                # All other configuration is in GlideLeaderTeleopConfig
+                pass
+
+    .. group-tab:: Bi Glide Leader
+
+        .. code-block:: python
+
+            @dataclass
+            class BiTrossenLeaderRobotConfig(TeleoperatorConfig):
+                # IP address of the arms
+                left_arm_ip_address: str
+                right_arm_ip_address: str
+
+                # Joint names for each arm.
+                left_arm_joint_names: list[str] = field(
+                    default_factory=lambda: [
+                        "left_joint_0",
+                        "left_joint_1",
+                        "left_joint_2",
+                        "left_joint_3",
+                        "left_joint_4",
+                        "left_joint_5",
+                        "left_left_carriage_joint",
+                    ]
+                )
+                right_arm_joint_names: list[str] = field(
+                    default_factory=lambda: [
+                        "right_joint_0",
+                        "right_joint_1",
+                        "right_joint_2",
+                        "right_joint_3",
+                        "right_joint_4",
+                        "right_joint_5",
+                        "right_left_carriage_joint",
+                    ]
+                )
+
+            @TeleoperatorConfig.register_subclass("bi_glide_leader_teleop")
+            @dataclass
+            class BiGlideLeaderRobotConfig(BiTrossenLeaderRobotConfig):
+                # IP addresses and joint names are in BiTrossenLeaderRobotConfig
+
+                # The effort (N) that each Glide trigger maintains against the finger.
+                left_arm_trigger_effort: float = 0.0
+                right_arm_trigger_effort: float = 0.0
+
+                # The trigger is remapped linearly from its physical position to the range within
+                # [trigger_remapping_min, trigger_remapping_max].
+                trigger_remapping_min: float = 0.0
+                trigger_remapping_max: float = 0.044  # Defaults to range of WidowX follower
+
+    .. group-tab:: WidowX Leader (AI, Core)
+
+        .. code-block:: python
+
+            # Shared configuration for all Trossen leader arms (WidowX and Glide).
+            @dataclass
+            class TrossenLeaderTeleopConfig(TeleoperatorConfig):
+                # IP address of the arm
+                ip_address: str
+
+                # Joint names for the leader arm
+                joint_names: list[str] = field(
+                    default_factory=lambda: [
+                        "joint_0",
+                        "joint_1",
+                        "joint_2",
+                        "joint_3",
+                        "joint_4",
+                        "joint_5",
+                        "left_carriage_joint",
+                    ]
+                )
+
+            @dataclass
+            class WidowXLeaderTeleopConfig(TrossenLeaderTeleopConfig):
+                # IP address and joint names are in TrossenLeaderTeleopConfig
+
+                # "Staged" positions in rad for the arm and m for the gripper.
+                #
+                # The robot will move to these positions when first started and before the arm is sent to the
+                # sleep position.
+                staged_positions: list[float] = field(default_factory=lambda: [0, 0, 0, 0, 0, 0, 0])
+
+            @TeleoperatorConfig.register_subclass("widowxai_leader_teleop")
+            @dataclass
+            class WidowXAILeaderTeleopConfig(WidowXLeaderTeleopConfig):
+                # All other configuration is in WidowXLeaderTeleopConfig
+
                 # "Staged" positions in rad for the arm and m for the gripper
                 #
                 # The robot will move to these positions when first started and before the arm is sent to the
@@ -143,17 +459,112 @@ The configuration File for the leader arm for the Trossen AI Kits with LeRobot c
                     default_factory=lambda: [0, np.pi / 3, np.pi / 6, np.pi / 5, 0, 0, 0]
                 )
 
+            @TeleoperatorConfig.register_subclass("widowxcore_leader_teleop")
+            @dataclass
+            class WidowXCoreLeaderTeleopConfig(WidowXLeaderTeleopConfig):
+                # All other configuration is in WidowXLeaderTeleopConfig
+                pass
 
-    .. group-tab:: Bi WidowXAI Leader
+    .. group-tab:: Bi WidowX Leader (AI, Core)
 
         .. code-block:: python
 
-            @TeleoperatorConfig.register_subclass("bi_widowxai_leader_teleop")
             @dataclass
-            class BiWidowXAILeaderRobotConfig(TeleoperatorConfig):
+            class BiTrossenLeaderRobotConfig(TeleoperatorConfig):
+                # IP address of the arms
                 left_arm_ip_address: str
                 right_arm_ip_address: str
 
+                # Joint names for each arm.
+                left_arm_joint_names: list[str] = field(
+                    default_factory=lambda: [
+                        "left_joint_0",
+                        "left_joint_1",
+                        "left_joint_2",
+                        "left_joint_3",
+                        "left_joint_4",
+                        "left_joint_5",
+                        "left_left_carriage_joint",
+                    ]
+                )
+                right_arm_joint_names: list[str] = field(
+                    default_factory=lambda: [
+                        "right_joint_0",
+                        "right_joint_1",
+                        "right_joint_2",
+                        "right_joint_3",
+                        "right_joint_4",
+                        "right_joint_5",
+                        "right_left_carriage_joint",
+                    ]
+                )
+
+            # Shared configuration for all bimanual WidowX leaders.
+            @dataclass
+            class BiWidowXLeaderRobotConfig(BiTrossenLeaderRobotConfig):
+                # IP addresses and joint names are in BiTrossenLeaderRobotConfig
+
+                # "Staged" positions in rad for the arm and m for the gripper
+                #
+                # The arms will move to these positions when first started and before they are sent to the
+                # sleep position.
+                left_arm_staged_positions: list[float] = field(
+                    default_factory=lambda: [0, 0, 0, 0, 0, 0, 0]
+                )
+                right_arm_staged_positions: list[float] = field(
+                    default_factory=lambda: [0, 0, 0, 0, 0, 0, 0]
+                )
+
+            @TeleoperatorConfig.register_subclass("bi_widowxai_leader_teleop")
+            @dataclass
+            class BiWidowXAILeaderRobotConfig(BiWidowXLeaderRobotConfig):
+                # All other configuration is in BiWidowXLeaderRobotConfig
+
+                # "Staged" positions in rad for the arm and m for the gripper
+                #
+                # The arms will move to these positions when first started and before they are sent to the
+                # sleep position.
+                left_arm_staged_positions: list[float] = field(
+                    default_factory=lambda: [0, np.pi / 3, np.pi / 6, np.pi / 5, 0, 0, 0]
+                )
+                right_arm_staged_positions: list[float] = field(
+                    default_factory=lambda: [0, np.pi / 3, np.pi / 6, np.pi / 5, 0, 0, 0]
+                )
+
+            @TeleoperatorConfig.register_subclass("bi_widowxcore_leader_teleop")
+            @dataclass
+            class BiWidowXCoreLeaderRobotConfig(BiWidowXLeaderRobotConfig):
+                # All other configuration is in BiWidowXLeaderRobotConfig
+                pass
+
+    .. group-tab:: Rivet Leader
+
+        .. code-block:: python
+
+            @TeleoperatorConfig.register_subclass("bi_rivet_glide_leader_teleop")
+            @dataclass
+            class RivetGlideLeaderTeleopConfig(BiGlideLeaderRobotConfig):
+                # Maximum linear velocity that can be commanded (m/s).
+                max_linear_velocity: float = 0.8
+
+                # Maximum angular velocity that can be commanded (rad/s).
+                max_angular_velocity: float = 2.2
+
+                # Velocity the lift goal moves at while a lift button is held (m/s).
+                max_lift_velocity: float = 0.2
+
+                # Range of lift positions that can be commanded (m above the bottom soft bound).
+                min_lift_position: float = 0.0
+                max_lift_position: float = 0.86
+
+                # Lift position the leader starts at, should match the robot's lift_staged_position (m).
+                lift_staged_position: float = 0.5
+
+                # Linear Velocities set to 0 if input is less than this value (m/s).
+                linear_deadzone: float = 0.05
+
+                # Angular Velocities set to 0 if input is less than this value (rad/s).
+                angular_deadzone: float = 0.2
 
     .. group-tab:: Mobile AI Leader
 
@@ -175,13 +586,14 @@ Setup IP Address
 
 To set up the IP address for the Trossen AI Arms, you must first ensure that the arms are connected to the same network as your computer.
 Refer to :ref:`Arm Network Setup <getting_started/software_setup:Arm Network Setup>` for correct connection instructions.
-Once connected, you can find or configure the IP address using the :ref:`getting_started/demo_scripts:`configure_cleanup`_` demo or the :ref:`getting_started/demo_scripts:`set_ip_method`_` and :ref:`getting_started/demo_scripts:`set_manual_ip`_` demos.
+Once connected, you can find or configure the IP address using the Arm Screen if your model is a Core, Pro, or Glide.
+Otherwise, use the :ref:`getting_started/demo_scripts:`configure_cleanup`_` demo or the :ref:`getting_started/demo_scripts:`set_ip_method`_` and :ref:`getting_started/demo_scripts:`set_manual_ip`_` demos.
 
 Camera Serial Number
 --------------------
 
-There are two ways to set up the camera serial numbers for the Trossen AI Kits with LeRobot: using the RealSense interface or the OpenCV interface.
-Based on the camera interface you choose, follow the appropriate steps below to set up the camera serial numbers.
+The setup steps below depend on which cameras your follower arms use.
+RealSense cameras work with either the RealSense interface or the OpenCV interface, while ZED cameras require the ZED interface.
 
 Camera serial numbers are required to uniquely identify each camera connected to your system.
 You will pass the cameras as a dictionary argument using ``--robot.cameras``.
@@ -189,6 +601,15 @@ You will pass the cameras as a dictionary argument using ``--robot.cameras``.
 The dictionary will look like this for two cameras:
 
 .. tabs::
+    .. group-tab:: ZED Interface
+
+        .. code-block:: bash
+
+            --robot.cameras="{
+                cam_main: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
+                cam_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30}
+            }"
+
     .. group-tab:: RealSense Interface
 
         .. code-block:: bash
@@ -210,6 +631,18 @@ The dictionary will look like this for two cameras:
 We will look at setting up the specific camera types in more detail below.
 
 .. tabs::
+
+    .. group-tab:: ZED Interface
+
+        #.  To find the serial number of the ZED cameras, run the following utility inside your lerobot venv:
+
+            .. code-block:: bash
+
+                uv run lerobot-find-zed-cameras
+
+            .. TODO(@schromya): Add example output, introduced by "The output will look something like this:"
+
+        #.  Find all your camera serial numbers and put them in the appropriate dictionary item as specified above.
 
     .. group-tab:: RealSense Interface
 

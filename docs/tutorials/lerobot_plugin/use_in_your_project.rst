@@ -113,7 +113,7 @@ With the dependencies declared, run the LeRobot entry points directly through yo
 
 .. code-block:: bash
 
-    uv run lerobot-record \
+    uv run lerobot-rollout \
         --robot.type=widowxpro_follower_robot \
         --robot.ip_address=192.168.1.4 \
         --robot.id=follower \
@@ -121,8 +121,7 @@ With the dependencies declared, run the LeRobot entry points directly through yo
             cam_main: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30}
             }" \
         --display_data=false \
-        --dataset.repo_id=${HF_USER}/eval_trossen_ai_solo_test \
-        --dataset.single_task="Grab the cube" \
+        --task="Grab the cube" \
         --policy.path=${HF_USER}/my_pi05_policy
 
 See :doc:`train_and_evaluate` for the full evaluation workflow.

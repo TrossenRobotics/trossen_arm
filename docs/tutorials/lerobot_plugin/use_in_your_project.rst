@@ -14,7 +14,15 @@ The Packages
 
 ``lerobot_trossen`` is a ``uv`` workspace that publishes two plugin packages:
 
-- ``lerobot-robot-trossen``: the follower-robot plugin (registers the ``widowxai_follower_robot``, ``bi_widowxai_follower_robot``, and ``mobileai_robot`` robot types).
+- ``lerobot-robot-trossen``: the follower-robot plugin, which registers these robot types:
+
+  - WidowX Core: ``widowxcore_follower_robot`` and ``bi_widowxcore_follower_robot``
+  - WidowX Pro: ``widowxpro_follower_robot`` and ``bi_widowxpro_follower_robot``
+  - WidowX Heavy: ``widowxheavy_follower_robot`` and ``bi_widowxheavy_follower_robot``
+  - WidowX AI: ``widowxai_follower_robot`` and ``bi_widowxai_follower_robot``
+  - Rivet: ``rivet_robot`` (base only), ``rivet_widowxcore_robot``, and ``rivet_widowxpro_robot``
+  - Mobile AI: ``mobileai_robot``
+
 - ``lerobot-teleoperator-trossen``: the leader / teleoperator plugin.
 
 Both require **Python ≥ 3.12** (they depend on ``lerobot >= 0.5.1``).
@@ -106,12 +114,12 @@ With the dependencies declared, run the LeRobot entry points directly through yo
 .. code-block:: bash
 
     uv run lerobot-record \
-        --robot.type=widowxai_follower_robot \
+        --robot.type=widowxpro_follower_robot \
         --robot.ip_address=192.168.1.4 \
         --robot.id=follower \
-        --robot.cameras='{
-            cam_main: {type: intelrealsense, serial_number_or_name: "0123456789", width: 640, height: 480, fps: 30}
-            }' \
+        --robot.cameras="{
+            cam_main: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30}
+            }" \
         --display_data=false \
         --dataset.repo_id=${HF_USER}/eval_trossen_ai_solo_test \
         --dataset.single_task="Grab the cube" \

@@ -7,7 +7,7 @@ Install LeRobot
 
 .. note::
 
-    This package requires **Python ≥ 3.12** (it depends on ``lerobot >= 0.5.1``).
+    This package requires **Python ≥ 3.12** (it depends on ``lerobot >= 0.6.0``).
     ``uv`` provisions a compatible interpreter automatically, so no manual Python setup is needed.
 
 On your computer:

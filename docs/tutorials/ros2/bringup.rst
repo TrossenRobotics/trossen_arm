@@ -20,10 +20,23 @@ Launch File
 
 We will first cover how to launch the mock Trossen Arm hardware interface with controllers for the arm and gripper.
 
-.. code-block:: bash
+.. TODO(@schromya): Add Core, Heavy, and dual/workbench
 
-    source ~/ros2_ws/install/setup.bash
-    ros2 launch trossen_arm_bringup trossen_arm.launch.py ros2_control_hardware_type:=mock_components
+.. tabs::
+
+    .. group-tab:: Pro
+
+        .. code-block:: bash
+
+            source ~/ros2_ws/install/setup.bash
+            ros2 launch trossen_arm_bringup trossen_arm.launch.py ros2_control_hardware_type:=mock_components robot_model:=wxpro
+
+    .. group-tab:: WidowX AI
+
+        .. code-block:: bash
+
+            source ~/ros2_ws/install/setup.bash
+            ros2 launch trossen_arm_bringup trossen_arm.launch.py ros2_control_hardware_type:=mock_components
 
 Several nodes are launched and can be listed with the following command:
 
@@ -81,13 +94,13 @@ A simple script is used to demonstrate how to control and monitor the ``arm_cont
 This script sends a series of commands to the arm and gripper, allowing you to test their functionality while printing off the action feedback and result.
 It also demonstrates handling of goal response, feedback, and results.
 
-To use this demo script, first make sure the arm and gripper controllers are running using this package's ``trossen_arm.launch.py`` launch file.
+To use this demo script, first make sure either the ``wxai`` or ``wxpro`` controllers are running using this package's ``trossen_arm.launch.py`` launch file.
 Then run the following commands in a new terminal:
 
 .. code-block:: bash
 
     source ~/ros2_ws/install/setup.bash
-    ros2 run trossen_arm_bringup controllers.py
+    ros2 run trossen_arm_bringup single_arm_demo.py
 
 You should see the arm move upright, the gripper open, the gripper close, then the arm move back to sleep.
 In the launch terminal, you will see that the arm and gripper controllers receive and respond to a series of goal requests.
@@ -97,11 +110,11 @@ In the demo terminal, you will see feedback from both action servers, and inform
 
     .. group-tab:: Humble
 
-        See `the script source <https://github.com/TrossenRobotics/trossen_arm_ros/blob/humble/trossen_arm_bringup/demos/controllers.py>`_ for more details.
+        See `the script source <https://github.com/TrossenRobotics/trossen_arm_ros/blob/humble/trossen_arm_bringup/demos/single_arm_demo.py>`_ for more details.
 
     .. group-tab:: Jazzy
 
-        See `the script source <https://github.com/TrossenRobotics/trossen_arm_ros/blob/jazzy/trossen_arm_bringup/demos/controllers.py>`_ for more details.
+        See `the script source <https://github.com/TrossenRobotics/trossen_arm_ros/blob/jazzy/trossen_arm_bringup/demos/single_arm_demo.py>`_ for more details.
 
 Next Steps
 ==========

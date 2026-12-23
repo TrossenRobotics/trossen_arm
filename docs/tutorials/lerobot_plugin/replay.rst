@@ -2,9 +2,72 @@
 Replaying an Episode
 ====================
 
-Now try to replay the first recorded episode on your robot:
+Now try to replay the first recorded episode on your robot.
+This will play out the trajectory you recorded on the robot:
 
 .. tabs::
+
+    .. group-tab:: Left Glide - Core
+
+        .. code-block:: bash
+
+            uv run lerobot-replay \
+                --robot.type=widowxcore_follower_robot \
+                --robot.ip_address=192.168.1.4 \
+                --robot.id=follower \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
+                --dataset.episode=0
+
+    .. group-tab:: Left Glide - Pro
+
+        .. code-block:: bash
+
+            uv run lerobot-replay \
+                --robot.type=widowxpro_follower_robot \
+                --robot.ip_address=192.168.1.4 \
+                --robot.id=follower \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
+                --dataset.episode=0
+
+    .. group-tab:: Cockpit - Core Workbench
+
+        .. code-block:: bash
+
+            uv run lerobot-replay \
+                --robot.type=bi_widowxcore_follower_robot \
+                --robot.left_arm_ip_address=192.168.1.4 \
+                --robot.right_arm_ip_address=192.168.1.5 \
+                --robot.id=bimanual_follower \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
+                --dataset.episode=0
+
+    .. group-tab:: Cockpit - Pro Workbench
+
+        .. code-block:: bash
+
+            uv run lerobot-replay \
+                --robot.type=bi_widowxpro_follower_robot \
+                --robot.left_arm_ip_address=192.168.1.4 \
+                --robot.right_arm_ip_address=192.168.1.5 \
+                --robot.id=bimanual_follower \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
+                --dataset.episode=0
+
+    .. group-tab:: Cockpit - Rivet
+
+        Make sure the Cockpit has a wired Ethernet connection with the Rivet.
+
+        .. TODO(@schromya): Link to the Rivet wired teleoperation setup
+
+        .. code-block:: bash
+
+            uv run lerobot-replay \
+                --robot.type=rivet_widowxpro_robot \
+                --robot.left_arm_ip_address=192.168.1.4 \
+                --robot.right_arm_ip_address=192.168.1.5 \
+                --robot.id=rivet_follower \
+                --dataset.repo_id=${HF_USER}/<dataset-id> \
+                --dataset.episode=0
 
     .. group-tab:: Trossen AI Solo
 

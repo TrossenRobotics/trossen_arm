@@ -98,7 +98,7 @@ By running the following code, you can start your first **SAFE** teleoperation:
                 --robot.type=rivet_widowxpro_robot \
                 --robot.left_arm_ip_address=192.168.1.4 \
                 --robot.right_arm_ip_address=192.168.1.5 \
-                --robot.id=bimanual_follower \
+                --robot.id=rivet_follower \
                 --robot.cameras="{
                     cam_high: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
                     cam_left_wrist: {type: zed, serial_number: 12345678, resolution: HD1200, width: 1920, height: 1200, fps: 30},
@@ -107,7 +107,7 @@ By running the following code, you can start your first **SAFE** teleoperation:
                 --teleop.type=bi_rivet_glide_leader_teleop \
                 --teleop.left_arm_ip_address=192.168.1.2 \
                 --teleop.right_arm_ip_address=192.168.1.3 \
-                --teleop.id=bimanual_leader \
+                --teleop.id=rivet_leader \
                 --display_data=false
 
     .. group-tab:: Trossen AI Solo

@@ -1,5 +1,5 @@
 "Argument","Description","Default","Choices"
-"robot_model","model type of the Trossen Arm.","``wxai``","``wxai``,"
+"robot_model","model type of the Trossen Arm.","``wxai``","``wxai``, ``wxpro``"
 "arm_variant","End effector variant of the Trossen Arm.","``base``","``base``, ``leader``, ``follower``"
 "arm_side","Side of the Trossen Arm. Note that only the wxai follower variant has a left and right side.","``none``","``none``, ``left``, ``right``"
 "ip_address","IP address of the robot to connect to.","'192.168.1.2'",""

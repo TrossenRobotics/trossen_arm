@@ -1,5 +1,5 @@
 "Argument","Description","Default","Choices"
-"robot_model","model type of the Trossen Arm.","``wxai``","``wxai``,"
+"robot_model","model type of the Trossen Arm.","``wxai``","``wxai``, ``wxpro``"
 "arm_variant","End effector variant of the Trossen Arm.","``base``","``base``, ``leader``"
 "ip_address","IP address of the robot to connect to.","'192.168.1.2'",""
 "ros2_control_hardware_type","Use real or mocked hardware interface.","``real``","``real``, ``mock_components``"

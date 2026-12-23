@@ -16,10 +16,21 @@ Usage
 
 We will first cover how to launch MoveIt with a mocked Trossen Arm hardware interface and associated controllers.
 
-.. code-block:: bash
+.. tabs::
 
-    source ~/ros2_ws/install/setup.bash
-    ros2 launch trossen_arm_moveit moveit.launch.py robot_model:=wxai ros2_control_hardware_type:=mock_components
+    .. group-tab:: Pro
+
+        .. code-block:: bash
+
+            source ~/ros2_ws/install/setup.bash
+            ros2 launch trossen_arm_moveit moveit.launch.py robot_model:=wxpro ros2_control_hardware_type:=mock_components
+
+    .. group-tab:: WidowX AI
+
+        .. code-block:: bash
+
+            source ~/ros2_ws/install/setup.bash
+            ros2 launch trossen_arm_moveit moveit.launch.py robot_model:=wxai ros2_control_hardware_type:=mock_components
 
 This will start the MoveIt ``move_group`` node, which is responsible for planning and executing motions for the Trossen Arm.
 You can read more about what you can do with the node on `the move_group node documentation page <https://moveit.picknik.ai/main/doc/concepts/move_group.html>`_.
@@ -115,10 +126,21 @@ Let's start using it by planning a motion to the ``upright`` configuration.
 You can now proceed to launch MoveIt with your real Trossen Arm hardware.
 Run the command below to launch MoveIt and repeat the steps above to plan and execute motions with the real hardware.
 
-.. code-block:: bash
+.. tabs::
 
-    source ~/ros2_ws/install/setup.bash
-    ros2 launch trossen_arm_moveit moveit.launch.py robot_model:=wxai ros2_control_hardware_type:=real
+    .. group-tab:: Pro
+
+        .. code-block:: bash
+
+            source ~/ros2_ws/install/setup.bash
+            ros2 launch trossen_arm_moveit moveit.launch.py robot_model:=wxpro ros2_control_hardware_type:=real
+
+    .. group-tab:: WidowX AI
+
+        .. code-block:: bash
+
+            source ~/ros2_ws/install/setup.bash
+            ros2 launch trossen_arm_moveit moveit.launch.py robot_model:=wxai ros2_control_hardware_type:=real
 
 To further customize the moveit launch file at runtime, refer to the table below, or run the command below
 

@@ -16,4 +16,5 @@ Trossen Robotics supports the following ROS 2 distributions:
     ros2/setup.rst
     ros2/description.rst
     ros2/bringup.rst
+    ros2/base_bringup.rst
     ros2/moveit.rst

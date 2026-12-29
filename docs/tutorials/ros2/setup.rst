@@ -17,8 +17,12 @@ ROS 2 Installation
         See the `ROS 2 Jazzy installation guide <https://docs.ros.org/en/jazzy/Installation.html>`_ for instructions on how to install ROS 2 Jazzy on your system.
         We recommend using the deb package installation method for Ubuntu 24.04.
 
-Trossen Arm Workspace Setup
+Trossen ROS Workspace Setup
 ===========================
+
+.. note::
+
+    If you are installing ROS on the Rivet's Computer, you must use ROS Humble since it runs Ubuntu 22.04.
 
 .. tabs::
 
@@ -36,6 +40,7 @@ Trossen Arm Workspace Setup
 
             .. code-block:: bash
 
+                source /opt/ros/humble/setup.bash
                 cd ~/ros2_ws
                 vcs import src < src/trossen_arm_ros/dependencies.repos
                 rosdep install --from-paths src --ignore-src -r -y
@@ -61,6 +66,7 @@ Trossen Arm Workspace Setup
 
             .. code-block:: bash
 
+                source /opt/ros/jazzy/setup.bash
                 cd ~/ros2_ws
                 vcs import src < src/trossen_arm_ros/dependencies.repos
                 rosdep install --from-paths src --ignore-src -r -y

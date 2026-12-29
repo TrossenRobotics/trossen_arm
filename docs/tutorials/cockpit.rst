@@ -31,7 +31,7 @@ We recommend changing the password after initial setup.
       - Username
       - Password
     * - Raspberry Pi 5
-      - ``trossenpi5``
+      - ``trossen``
       - ``trossen``
 
 The easiest way to access the Raspberry Pi in the Cockpit is to connect a keyboard to the Cockpit's external USB-A port and view the terminal on the Cockpit's screen.
@@ -48,6 +48,42 @@ Alternatively, if you need to SSH into the Pi, see the :ref:`instructions below 
 
 Networking
 ==========
+
+
+Access Point
+^^^^^^^^^^^^
+
+The Cockpit's Pi hosts its own wireless access point (AP).
+This network does not route to the internet.
+
+.. list-table::
+    :align: center
+    :header-rows: 1
+
+    * - Description
+      - Value
+    * - Name
+      - ``cockpit-XXX``, where ``XXX`` depends on your Cockpit's hostname (for example, ``cockpit-008``).
+    * - Password
+      - ``trossenrobotics``
+    * - Netmask
+      - ``192.168.5.0/24``
+    * - Security
+      - WPA2
+    * - Band
+      - 5 GHz
+
+To access the Cockpit through this network, join the ``cockpit-XXX`` AP network using your computer.
+This network provides DHCP, so you do not need to assign your computer a static IP address.
+Then connect via SSH using the :ref:`default credentials <tutorials/cockpit:Connecting to the Cockpit>`:
+
+.. code-block:: bash
+
+    ssh trossen@192.168.5.1
+
+.. note::
+
+    If the AP is not up, you can run ``wifi-mode ap`` on the Cockpit's computer (e.g. with a keyboard) to start the access point.
 
 Wired Network
 ^^^^^^^^^^^^^
@@ -77,7 +113,7 @@ Below are the steps to SSH into the Pi via Ethernet:
 
     .. code-block:: text
 
-        Debian GNU/Linux 13 trossen-pi5-007 tty1
+        Debian GNU/Linux 13 cockpit-007 tty1
         My IP address is 192.168.5.50 fe80::b644:5b55:2d98:db6f
 
     If the command line is not showing the IP address, you can also use a keyboard connected to the Cockpit and run ``wifi-mode status`` and look at the IP under ``eth0`` interface.
@@ -108,8 +144,8 @@ Below are the steps to SSH into the Pi via Ethernet:
 
     .. code-block:: bash
 
-        # For example: ssh trossenpi5@192.168.5.50
-        ssh trossenpi5@<PI_IP>
+        # For example: ssh trossen@192.168.5.50
+        ssh trossen@<PI_IP>
 
 Existing Wireless Network
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -144,4 +180,5 @@ To set a static IP instead of using DHCP, add the address with its prefix (usual
     # Alternatively, if you already know the network's SSID (and optionally the BSSID), run:
     wifi-mode connect "<YOUR_SSID>" --bssid <YOUR_BSSID> --ip <YOUR_IP>/<PREFIX> --gw <YOUR_GATEWAY> --dns <YOUR_DNS>
 
+Remember, if you want to re-enable the Cockpit's access point after this, run ``wifi-mode ap``.
 For more command options, you can run ``wifi-mode help``.

@@ -53,8 +53,12 @@ Networking
 Access Point
 ^^^^^^^^^^^^
 
-The Cockpit's Pi hosts its own wireless access point (AP).
+The Cockpit's Pi hosts its own wireless access point (AP) on its ``wlan_intel`` interface.
 This network does not route to the internet.
+
+The Pi also forwards traffic between its wired interface, ``eth0``, and the AP.
+As a result, devices that join the AP can reach the Glides directly, as long as the Glides are on the AP's ``192.168.5.0/24`` subnet.
+For example, if the left Glide's IP address is ``192.168.5.2``, the right Glide's is ``192.168.5.3``, and the Pi's is ``192.168.5.1``, any device on the AP can ping all three addresses.
 
 .. list-table::
     :align: center
